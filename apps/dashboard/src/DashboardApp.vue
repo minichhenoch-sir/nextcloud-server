@@ -28,7 +28,7 @@
 						<ApiDashboardWidget
 							:widget="apiWidgets[panels[panelId].id]"
 							:data="apiWidgetItems[panels[panelId].id]"
-							:loading="loadingItems" />
+							:loading="!loadedApiWidgets.includes(panelId)" />
 					</div>
 				</template>
 				<template v-else>
@@ -125,6 +125,9 @@ import Pencil from 'vue-material-design-icons/Pencil.vue'
 import ApiDashboardWidget from './components/ApiDashboardWidget.vue'
 import { logger } from './logger.ts'
 import isMobile from './mixins/isMobile.js'
+
+/** Number of widgets whose items are loaded together in one request */
+const WIDGETS_PER_REQUEST = 4
 
 const panels = loadState('dashboard', 'panels')
 const firstRun = loadState('dashboard', 'firstRun')
@@ -234,9 +237,9 @@ export default {
 			appStoreUrl: generateUrl('/settings/apps/dashboard'),
 			appStoreEnabled: loadState('dashboard', 'appStoreEnabled', true),
 			statuses: {},
-			apiWidgets: [],
+			apiWidgets: loadState('dashboard', 'apiWidgets', {}),
 			apiWidgetItems: {},
-			loadingItems: true,
+			loadedApiWidgets: [],
 			birthdate,
 		}
 	},
@@ -313,10 +316,6 @@ export default {
 	},
 
 	watch: {
-		callbacks() {
-			this.$nextTick(() => this.rerenderPanels())
-		},
-
 		layout() {
 			if (this.modal && !this.isModalDragging) {
 				this.modalPanelList = this.getSortedPanelObjects()
@@ -324,14 +323,11 @@ export default {
 		},
 	},
 
-	async created() {
-		await this.fetchApiWidgets()
-
-		const apiWidgetIdsToFetch = Object
-			.values(this.apiWidgets)
-			.filter((widget) => this.isApiWidgetV2(widget.id) && this.layout.includes(widget.id))
-			.map((widget) => widget.id)
-		await Promise.all(apiWidgetIdsToFetch.map((id) => this.fetchApiWidgetItems([id], true)))
+	created() {
+		const apiWidgetIdsToFetch = this.layout.filter((id) => this.isApiWidgetV2(id))
+		for (let i = 0; i < apiWidgetIdsToFetch.length; i += WIDGETS_PER_REQUEST) {
+			this.fetchApiWidgetItems(apiWidgetIdsToFetch.slice(i, i + WIDGETS_PER_REQUEST))
+		}
 
 		for (const widget of Object.values(this.apiWidgets)) {
 			if (widget.reload_interval > 0) {
@@ -340,12 +336,10 @@ export default {
 						return
 					}
 
-					await this.fetchApiWidgetItems([widget.id], true)
+					await this.fetchApiWidgetItems([widget.id])
 				}, widget.reload_interval * 1000)
 			}
 		}
-
-		this.$nextTick(() => this.rerenderPanels())
 	},
 
 	mounted() {
@@ -374,6 +368,7 @@ export default {
 		 */
 		register(app, callback) {
 			this.callbacks[app] = callback
+			this.$nextTick(() => this.mountPanel(app))
 		},
 
 		registerStatus(app, callback) {
@@ -412,28 +407,26 @@ export default {
 
 		rerenderPanels() {
 			for (const app in this.callbacks) {
-				// TODO: Properly rerender v2 widgets
-				if (this.isApiWidgetV2(this.panels[app].id)) {
-					continue
-				}
+				this.mountPanel(app)
+			}
+		},
 
-				const element = this.$refs[app]
-				if (this.layout.indexOf(app) === -1) {
-					continue
-				}
-				if (this.panels[app] && this.panels[app].mounted) {
-					continue
-				}
-				if (element) {
-					// In Vue 3, refs in v-for are arrays
-					const el = Array.isArray(element) ? element[0] : element
-					this.callbacks[app](el, {
-						widget: this.panels[app],
-					})
-					this.panels[app].mounted = true
-				} else {
-					logger.error('Failed to register panel in the frontend as no backend data was provided for ' + app)
-				}
+		mountPanel(app) {
+			// TODO: Properly rerender v2 widgets
+			if (this.isApiWidgetV2(app) || !this.layout.includes(app) || this.panels[app]?.mounted) {
+				return
+			}
+
+			const element = this.$refs[app]
+			if (element) {
+				// In Vue 3, refs in v-for are arrays
+				const el = Array.isArray(element) ? element[0] : element
+				this.callbacks[app](el, {
+					widget: this.panels[app],
+				})
+				this.panels[app].mounted = true
+			} else {
+				logger.error('Failed to register panel in the frontend as no backend data was provided for ' + app)
 			}
 		},
 
@@ -471,7 +464,7 @@ export default {
 			} else {
 				this.layout.push(panel.id)
 				if (this.isApiWidgetV2(panel.id)) {
-					this.fetchApiWidgetItems([panel.id], true)
+					this.fetchApiWidgetItems([panel.id])
 				}
 			}
 			this.panels[panel.id].mounted = false
@@ -536,34 +529,21 @@ export default {
 			}
 		},
 
-		async fetchApiWidgets() {
-			const { data } = await axios.get(generateOcsUrl('/apps/dashboard/api/v1/widgets'))
-			this.apiWidgets = data.ocs.data
-		},
-
-		async fetchApiWidgetItems(widgetIds, merge = false) {
+		async fetchApiWidgetItems(widgetIds) {
 			try {
 				const url = generateOcsUrl('/apps/dashboard/api/v2/widget-items')
 				const params = new URLSearchParams(widgetIds.map((id) => ['widgets[]', id]))
 				const response = await axios.get(`${url}?${params.toString()}`)
-				const widgetItems = response.data.ocs.data
-				if (merge) {
-					this.apiWidgetItems = { ...this.apiWidgetItems, ...widgetItems }
-				} else {
-					this.apiWidgetItems = widgetItems
-				}
+				this.apiWidgetItems = { ...this.apiWidgetItems, ...response.data.ocs.data }
+			} catch (error) {
+				logger.error('Failed to load dashboard widget items', { error, widgetIds })
 			} finally {
-				this.loadingItems = false
+				this.loadedApiWidgets = [...new Set([...this.loadedApiWidgets, ...widgetIds])]
 			}
 		},
 
 		isApiWidgetV2(id) {
-			for (const widget of Object.values(this.apiWidgets)) {
-				if (widget.id === id && widget.item_api_versions.includes(2)) {
-					return true
-				}
-			}
-			return false
+			return this.apiWidgets[id]?.item_api_versions.includes(2) ?? false
 		},
 	},
 }

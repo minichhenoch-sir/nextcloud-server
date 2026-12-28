@@ -67,6 +67,7 @@ class DashboardController extends Controller {
 		}, $this->dashboardManager->getWidgets());
 
 		$this->initialState->provideInitialState('panels', $widgets);
+		$this->initialState->provideInitialState('apiWidgets', $this->service->getWidgets());
 		$this->initialState->provideInitialState('statuses', $this->service->getStatuses());
 		$this->initialState->provideInitialState('layout', $this->service->getLayout());
 		$this->initialState->provideInitialState('appStoreEnabled', $this->config->getSystemValueBool('appstoreenabled', true));

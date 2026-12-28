@@ -14,9 +14,15 @@ use OCA\Dashboard\Service\DashboardService;
 use OCP\Accounts\IAccountManager;
 use OCP\AppFramework\Services\IAppConfig;
 use OCP\Config\IUserConfig;
+use OCP\Dashboard\IAPIWidgetV2;
+use OCP\Dashboard\IButtonWidget;
+use OCP\Dashboard\IManager;
+use OCP\Dashboard\IWidget;
+use OCP\Dashboard\Model\WidgetButton;
 use OCP\IUser;
 use OCP\IUserManager;
 use PHPUnit\Framework\MockObject\MockObject;
+use Psr\Log\LoggerInterface;
 use Test\TestCase;
 
 class DashboardServiceTest extends TestCase {
@@ -25,6 +31,8 @@ class DashboardServiceTest extends TestCase {
 	private IAppConfig&MockObject $appConfig;
 	private IUserManager&MockObject $userManager;
 	private IAccountManager&MockObject $accountManager;
+	private IManager&MockObject $dashboardManager;
+	private LoggerInterface&MockObject $logger;
 	private DashboardService $service;
 
 	protected function setUp(): void {
@@ -34,6 +42,8 @@ class DashboardServiceTest extends TestCase {
 		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->userManager = $this->createMock(IUserManager::class);
 		$this->accountManager = $this->createMock(IAccountManager::class);
+		$this->dashboardManager = $this->createMock(IManager::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->service = new DashboardService(
 			$this->userConfig,
@@ -41,7 +51,43 @@ class DashboardServiceTest extends TestCase {
 			'alice',
 			$this->userManager,
 			$this->accountManager,
+			$this->dashboardManager,
+			$this->logger,
 		);
+	}
+
+	public function testGetWidgetsDescribesSupportedApis(): void {
+		$legacy = $this->createMock(IWidget::class);
+		$legacy->method('getId')->willReturn('legacy');
+		$api = $this->createMock(IAPIWidgetV2::class);
+		$api->method('getId')->willReturn('api');
+		$this->dashboardManager->method('getWidgets')
+			->willReturn(['legacy' => $legacy, 'api' => $api]);
+
+		$widgets = $this->service->getWidgets();
+
+		$this->assertSame(['legacy', 'api'], array_keys($widgets));
+		$this->assertSame([], $widgets['legacy']['item_api_versions']);
+		$this->assertSame([2], $widgets['api']['item_api_versions']);
+	}
+
+	public function testGetWidgetsSurvivesFailingButtons(): void {
+		$broken = $this->createMock(IButtonWidget::class);
+		$broken->method('getId')->willReturn('broken');
+		$broken->method('getWidgetButtons')->willThrowException(new \RuntimeException());
+		$working = $this->createMock(IButtonWidget::class);
+		$working->method('getId')->willReturn('working');
+		$working->method('getWidgetButtons')
+			->with('alice')
+			->willReturn([new WidgetButton(WidgetButton::TYPE_MORE, 'https://example.com', 'More')]);
+		$this->dashboardManager->method('getWidgets')
+			->willReturn(['broken' => $broken, 'working' => $working]);
+		$this->logger->expects($this->once())->method('error');
+
+		$widgets = $this->service->getWidgets();
+
+		$this->assertArrayNotHasKey('buttons', $widgets['broken']);
+		$this->assertSame([['type' => 'more', 'text' => 'More', 'link' => 'https://example.com']], $widgets['working']['buttons']);
 	}
 
 	public function testGetLayoutRemovesEmptyAndDuplicateEntries(): void {
@@ -114,6 +160,8 @@ class DashboardServiceTest extends TestCase {
 			null,
 			$this->userManager,
 			$this->accountManager,
+			$this->dashboardManager,
+			$this->logger,
 		);
 
 		$birthdate = $service->getBirthdate();
