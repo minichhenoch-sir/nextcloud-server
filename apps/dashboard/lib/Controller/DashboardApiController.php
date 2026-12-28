@@ -21,16 +21,12 @@ use OCP\AppFramework\Services\IAppConfig;
 use OCP\Config\IUserConfig;
 use OCP\Dashboard\IAPIWidget;
 use OCP\Dashboard\IAPIWidgetV2;
-use OCP\Dashboard\IButtonWidget;
-use OCP\Dashboard\IIconWidget;
 use OCP\Dashboard\IManager;
-use OCP\Dashboard\IOptionWidget;
-use OCP\Dashboard\IReloadableWidget;
 use OCP\Dashboard\IWidget;
-use OCP\Dashboard\Model\WidgetButton;
 use OCP\Dashboard\Model\WidgetItem;
-use OCP\Dashboard\Model\WidgetOptions;
 use OCP\IRequest;
+use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * @psalm-import-type DashboardWidget from ResponseDefinitions
@@ -47,6 +43,7 @@ class DashboardApiController extends OCSController {
 		private IUserConfig $userConfig,
 		private ?string $userId,
 		private DashboardService $service,
+		private LoggerInterface $logger,
 	) {
 		parent::__construct($appName, $request);
 	}
@@ -116,9 +113,17 @@ class DashboardApiController extends OCSController {
 		$widgets = $this->getShownWidgets($widgets);
 		foreach ($widgets as $widget) {
 			if ($widget instanceof IAPIWidgetV2) {
-				$items[$widget->getId()] = $widget
-					->getItemsV2($this->userId, $sinceIds[$widget->getId()] ?? null, $limit)
-					->jsonSerialize();
+				try {
+					$items[$widget->getId()] = $widget
+						->getItemsV2($this->userId, $sinceIds[$widget->getId()] ?? null, $limit)
+						->jsonSerialize();
+				} catch (Throwable $e) {
+					// A failing widget must not prevent the other requested widgets from being returned
+					$this->logger->error('Could not load items of dashboard widget {widget}', [
+						'widget' => $widget->getId(),
+						'exception' => $e,
+					]);
+				}
 			}
 		}
 
@@ -136,45 +141,7 @@ class DashboardApiController extends OCSController {
 	#[NoCSRFRequired]
 	#[ApiRoute(verb: 'GET', url: '/api/v1/widgets')]
 	public function getWidgets(): DataResponse {
-		$widgets = $this->dashboardManager->getWidgets();
-
-		$items = array_map(function (IWidget $widget) {
-			$options = ($widget instanceof IOptionWidget) ? $widget->getWidgetOptions() : WidgetOptions::getDefault();
-			$data = [
-				'id' => $widget->getId(),
-				'title' => $widget->getTitle(),
-				'order' => $widget->getOrder(),
-				'icon_class' => $widget->getIconClass(),
-				'icon_url' => ($widget instanceof IIconWidget) ? $widget->getIconUrl() : '',
-				'widget_url' => $widget->getUrl(),
-				'item_icons_round' => $options->withRoundItemIcons(),
-				'item_api_versions' => [],
-				'reload_interval' => 0,
-			];
-			if ($widget instanceof IButtonWidget) {
-				$data += [
-					'buttons' => array_map(function (WidgetButton $button) {
-						return [
-							'type' => $button->getType(),
-							'text' => $button->getText(),
-							'link' => $button->getLink(),
-						];
-					}, $widget->getWidgetButtons($this->userId)),
-				];
-			}
-			if ($widget instanceof IReloadableWidget) {
-				$data['reload_interval'] = $widget->getReloadInterval();
-			}
-			if ($widget instanceof IAPIWidget) {
-				$data['item_api_versions'][] = 1;
-			}
-			if ($widget instanceof IAPIWidgetV2) {
-				$data['item_api_versions'][] = 2;
-			}
-			return $data;
-		}, $widgets);
-
-		return new DataResponse($items);
+		return new DataResponse($this->service->getWidgets());
 	}
 
 	/**

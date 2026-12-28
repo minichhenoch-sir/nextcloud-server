@@ -9,7 +9,7 @@ import type { Ref } from 'vue'
 
 import axios from '@nextcloud/axios'
 import { cleanup, fireEvent, render, screen } from '@testing-library/vue'
-import { flushPromises } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { moveArrayElement } from '@vueuse/integrations/useSortable'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -21,6 +21,8 @@ interface SortableCall {
 		onEnd?: () => Promise<void>
 	}
 }
+
+const apiWidgets = vi.hoisted(() => ({}) as Record<string, object>)
 
 const sortables = vi.hoisted(() => [] as SortableCall[])
 
@@ -48,6 +50,8 @@ vi.mock('@nextcloud/initial-state', () => ({
 					second: { id: 'second', title: 'Second widget', iconClass: '' },
 					third: { id: 'third', title: 'Third widget', iconClass: '' },
 				}
+			case 'apiWidgets':
+				return apiWidgets
 			case 'layout':
 				return ['first', 'second', 'third', 'removed']
 			case 'statuses':
@@ -79,6 +83,15 @@ async function drag(sortable: SortableCall, oldIndex: number, newIndex: number) 
 	await sortable.options.onEnd?.()
 }
 
+/**
+ * Create the metadata of a widget that is rendered from the items API.
+ *
+ * @param id - The widget id
+ */
+function apiWidget(id: string) {
+	return { id, title: id, icon_class: '', icon_url: '', item_api_versions: [2], item_icons_round: false, reload_interval: 0 }
+}
+
 describe('DashboardApp.vue', () => {
 	beforeEach(() => {
 		sortables.splice(0)
@@ -89,6 +102,7 @@ describe('DashboardApp.vue', () => {
 
 	afterEach(() => {
 		cleanup()
+		Object.keys(apiWidgets).forEach((id) => delete apiWidgets[id])
 		vi.clearAllMocks()
 	})
 
@@ -139,5 +153,33 @@ describe('DashboardApp.vue', () => {
 		expect(axios.post).toHaveBeenCalledWith(expect.stringContaining('/apps/dashboard/api/v3/layout'), {
 			layout: ['third', 'first', 'second'],
 		})
+	})
+
+	it('mounts a registered widget without waiting for the items of other widgets', async () => {
+		vi.mocked(axios.get).mockReturnValue(new Promise(() => {}))
+		apiWidgets.first = apiWidget('first')
+
+		const dashboard = mount(DashboardApp)
+		const callback = vi.fn()
+		dashboard.vm.register('second', callback)
+		await flushPromises()
+
+		expect(callback).toHaveBeenCalledOnce()
+		expect(callback.mock.calls[0]![0]).toBeInstanceOf(HTMLElement)
+		dashboard.unmount()
+	})
+
+	it('loads the items of several widgets with one request', async () => {
+		for (const id of ['first', 'second', 'third']) {
+			apiWidgets[id] = apiWidget(id)
+		}
+
+		render(DashboardApp)
+		await flushPromises()
+
+		expect(axios.get).toHaveBeenCalledOnce()
+		const url = new URL(vi.mocked(axios.get).mock.calls[0]![0], 'http://localhost')
+		expect(url.pathname).toContain('/apps/dashboard/api/v2/widget-items')
+		expect(url.searchParams.getAll('widgets[]')).toEqual(['first', 'second', 'third'])
 	})
 })

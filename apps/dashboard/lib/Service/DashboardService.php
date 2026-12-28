@@ -10,12 +10,28 @@ declare(strict_types=1);
 namespace OCA\Dashboard\Service;
 
 use JsonException;
+use OCA\Dashboard\ResponseDefinitions;
 use OCP\Accounts\IAccountManager;
 use OCP\Accounts\PropertyDoesNotExistException;
 use OCP\AppFramework\Services\IAppConfig;
 use OCP\Config\IUserConfig;
+use OCP\Dashboard\IAPIWidget;
+use OCP\Dashboard\IAPIWidgetV2;
+use OCP\Dashboard\IButtonWidget;
+use OCP\Dashboard\IIconWidget;
+use OCP\Dashboard\IManager;
+use OCP\Dashboard\IOptionWidget;
+use OCP\Dashboard\IReloadableWidget;
+use OCP\Dashboard\IWidget;
+use OCP\Dashboard\Model\WidgetButton;
+use OCP\Dashboard\Model\WidgetOptions;
 use OCP\IUserManager;
+use Psr\Log\LoggerInterface;
+use Throwable;
 
+/**
+ * @psalm-import-type DashboardWidget from ResponseDefinitions
+ */
 class DashboardService {
 	public function __construct(
 		private IUserConfig $userConfig,
@@ -23,8 +39,58 @@ class DashboardService {
 		private ?string $userId,
 		private IUserManager $userManager,
 		private IAccountManager $accountManager,
+		private IManager $dashboardManager,
+		private LoggerInterface $logger,
 	) {
 
+	}
+
+	/**
+	 * Get the metadata of all widgets available to the current user
+	 *
+	 * @return array<string, DashboardWidget>
+	 */
+	public function getWidgets(): array {
+		return array_map(function (IWidget $widget) {
+			$options = ($widget instanceof IOptionWidget) ? $widget->getWidgetOptions() : WidgetOptions::getDefault();
+			$data = [
+				'id' => $widget->getId(),
+				'title' => $widget->getTitle(),
+				'order' => $widget->getOrder(),
+				'icon_class' => $widget->getIconClass(),
+				'icon_url' => ($widget instanceof IIconWidget) ? $widget->getIconUrl() : '',
+				'widget_url' => $widget->getUrl(),
+				'item_icons_round' => $options->withRoundItemIcons(),
+				'item_api_versions' => [],
+				'reload_interval' => 0,
+			];
+			if ($widget instanceof IButtonWidget) {
+				try {
+					$data['buttons'] = array_map(function (WidgetButton $button) {
+						return [
+							'type' => $button->getType(),
+							'text' => $button->getText(),
+							'link' => $button->getLink(),
+						];
+					}, $widget->getWidgetButtons($this->userId));
+				} catch (Throwable $e) {
+					$this->logger->error('Could not load buttons of dashboard widget {widget}', [
+						'widget' => $widget->getId(),
+						'exception' => $e,
+					]);
+				}
+			}
+			if ($widget instanceof IReloadableWidget) {
+				$data['reload_interval'] = $widget->getReloadInterval();
+			}
+			if ($widget instanceof IAPIWidget) {
+				$data['item_api_versions'][] = 1;
+			}
+			if ($widget instanceof IAPIWidgetV2) {
+				$data['item_api_versions'][] = 2;
+			}
+			return $data;
+		}, $this->dashboardManager->getWidgets());
 	}
 
 	/**
