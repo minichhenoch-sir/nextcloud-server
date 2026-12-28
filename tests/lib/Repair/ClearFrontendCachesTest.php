@@ -8,6 +8,7 @@
 namespace Test\Repair;
 
 use OC\Repair\ClearFrontendCaches;
+use OC\Template\AssetBundler;
 use OC\Template\JSCombiner;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -31,6 +32,8 @@ class ClearFrontendCachesTest extends \Test\TestCase {
 			->method('clear')
 			->with('');
 		$this->getAutoMock(JSCombiner::class)->expects($this->once())
+			->method('resetCache');
+		$this->getAutoMock(AssetBundler::class)->expects($this->once())
 			->method('resetCache');
 
 		$this->repair->run($this->outputMock);

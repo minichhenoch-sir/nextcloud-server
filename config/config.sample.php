@@ -3301,6 +3301,15 @@ $CONFIG = [
 	'debug' => false,
 
 	/**
+	 * Combine the stylesheets and the translations of all apps on a page into a
+	 * few files, to reduce the number of requests per page. Never applies when
+	 * ``debug`` is enabled.
+	 *
+	 * Defaults to ``true``
+	 */
+	'bundle_assets' => true,
+
+	/**
 	 * Set the data fingerprint for the current data served. Used by clients to
 	 * detect if a backup has been restored. Update this by running::
 	 *

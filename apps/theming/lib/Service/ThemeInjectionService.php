@@ -8,7 +8,6 @@
 namespace OCA\Theming\Service;
 
 use OCA\Theming\ITheme;
-use OCA\Theming\Themes\DefaultTheme;
 use OCA\Theming\Util;
 use OCP\IConfig;
 use OCP\IURLGenerator;
@@ -21,7 +20,6 @@ class ThemeInjectionService {
 	public function __construct(
 		private IURLGenerator $urlGenerator,
 		private ThemesService $themesService,
-		private DefaultTheme $defaultTheme,
 		private Util $util,
 		private IConfig $config,
 		IUserSession $userSession,
@@ -35,52 +33,17 @@ class ThemeInjectionService {
 
 	public function injectHeaders(): void {
 		$themes = $this->themesService->getThemes();
-		$defaultTheme = $themes[$this->defaultTheme->getId()];
-		$mediaThemes = array_filter($themes, function ($theme) {
-			// Check if the theme provides a media query
-			return (bool)$theme->getMediaQuery();
-		});
 
-		// Default theme fallback
-		$this->addThemeHeaders($defaultTheme);
-
-		// Themes applied by media queries
-		foreach ($mediaThemes as $theme) {
-			$this->addThemeHeaders($theme, true, $theme->getMediaQuery());
-		}
-
-		// Themes
-		foreach ($this->themesService->getThemes() as $theme) {
-			// Ignore default theme as already processed first
-			if ($theme->getId() === $this->defaultTheme->getId()) {
-				continue;
-			}
-			$this->addThemeHeaders($theme, false);
-		}
+		\OCP\Util::addHeader('link', [
+			'rel' => 'stylesheet',
+			'href' => $this->urlGenerator->linkToRoute('theming.Theming.getThemesStylesheet', [
+				'v' => $this->util->getCacheBuster(),
+			]),
+			'class' => 'theme',
+		]);
 
 		// Meta headers
 		$this->addThemeMetaHeaders($themes);
-	}
-
-	/**
-	 * Inject theme header into rendered page
-	 *
-	 * @param ITheme $theme the theme
-	 * @param bool $plain request the :root syntax
-	 * @param string $media media query to use in the <link> element
-	 */
-	private function addThemeHeaders(ITheme $theme, bool $plain = true, ?string $media = null): void {
-		$linkToCSS = $this->urlGenerator->linkToRoute('theming.Theming.getThemeStylesheet', [
-			'themeId' => $theme->getId(),
-			'plain' => $plain,
-			'v' => $this->util->getCacheBuster(),
-		]);
-		\OCP\Util::addHeader('link', [
-			'rel' => 'stylesheet',
-			'media' => $media,
-			'href' => $linkToCSS,
-			'class' => 'theme'
-		]);
 	}
 
 	/**

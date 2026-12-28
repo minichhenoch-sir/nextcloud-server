@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OC\Repair;
 
+use OC\Template\AssetBundler;
 use OC\Template\JSCombiner;
 use OCP\ICacheFactory;
 use OCP\Migration\IOutput;
@@ -18,6 +19,7 @@ class ClearFrontendCaches implements IRepairStep {
 	public function __construct(
 		protected ICacheFactory $cacheFactory,
 		protected JSCombiner $jsCombiner,
+		protected AssetBundler $assetBundler,
 	) {
 	}
 
@@ -35,6 +37,9 @@ class ClearFrontendCaches implements IRepairStep {
 
 			$this->jsCombiner->resetCache();
 			$output->info('JS cache cleared');
+
+			$this->assetBundler->resetCache();
+			$output->info('Asset bundles cleared');
 		} catch (\Exception $e) {
 			$output->warning('Unable to clear the frontend cache');
 		}

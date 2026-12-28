@@ -882,4 +882,28 @@ class ThemingControllerTest extends TestCase {
 
 		$this->assertStringContainsString('--font-face:sans-serif;', $css);
 	}
+
+	public function testGetThemesStylesheetKeepsOrderAndMediaQueries(): void {
+		$themes = [];
+		foreach (['default' => '', 'dark' => '(prefers-color-scheme: dark)', 'font' => ''] as $id => $mediaQuery) {
+			$theme = $this->createMock(ITheme::class);
+			$theme->method('getId')->willReturn($id);
+			$theme->method('getMediaQuery')->willReturn($mediaQuery);
+			$theme->method('getCSSVariables')->willReturn(['--id' => $id]);
+			$theme->method('getCustomCss')->willReturn('');
+			$theme->method('getMeta')->willReturn([]);
+			$themes[$id] = $theme;
+		}
+		$this->themesService->method('getThemes')->willReturn($themes);
+
+		$css = preg_replace('/\s+/', '', $this->themingController->getThemesStylesheet()->render());
+
+		$this->assertSame(
+			':root{--id:default;}'
+			. '@media(prefers-color-scheme:dark){:root{--id:dark;}}'
+			. '[data-theme-dark]{--id:dark;}'
+			. '[data-theme-font]{--id:font;}',
+			$css,
+		);
+	}
 }

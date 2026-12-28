@@ -12,6 +12,9 @@ namespace Test;
 use OC\App\AppStore\AppStoreLinkVisibility;
 use OC\Icons\IconManager;
 use OC\InitialStateService;
+use OC\Template\AssetBundler;
+use OC\Template\CSSResourceLocator;
+use OC\Template\JSResourceLocator;
 use OC\TemplateLayout;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\TemplateResponse;
@@ -36,6 +39,7 @@ class TemplateLayoutTest extends \Test\TestCase {
 	private ServerVersion&MockObject $serverVersion;
 	private IRequest&MockObject $request;
 	private IconManager&MockObject $iconManager;
+	private AssetBundler&MockObject $assetBundler;
 
 	private TemplateLayout $templateLayout;
 
@@ -52,6 +56,7 @@ class TemplateLayoutTest extends \Test\TestCase {
 		$this->serverVersion = $this->createMock(ServerVersion::class);
 		$this->request = $this->createMock(IRequest::class);
 		$this->iconManager = $this->createMock(IconManager::class);
+		$this->assetBundler = $this->createMock(AssetBundler::class);
 	}
 
 	#[\Override]
@@ -143,6 +148,60 @@ class TemplateLayoutTest extends \Test\TestCase {
 		self::assertSame($expectedSpriteHref, $assigned['iconSpriteHref']);
 	}
 
+	public static function dataBundlesAssets(): array {
+		return [
+			'enabled' => [true, ['/core.js', '/bundle.js', '/a.js', '/b.js'], ['/bundle.css'], ['/dist/a.chunk.css']],
+			'disabled' => [false, ['/core.js', '/a/l10n/de.js', '/a.js', '/b/l10n/de.js', '/b.js'], ['/dist/a.chunk.css', '/b.css'], []],
+		];
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('dataBundlesAssets')]
+	public function testBundlesAssets(bool $enabled, array $expectedScripts, array $expectedStylesheets, array $expectedDisabled): void {
+		$this->overwriteService(AppStoreLinkVisibility::class, $this->createMock(AppStoreLinkVisibility::class));
+		$this->overwriteService(IUserSession::class, $this->createMock(IUserSession::class));
+		// no version suffixes in debug mode
+		$this->config->method('getSystemValueBool')
+			->willReturnCallback(fn (string $key): bool => $key === 'debug');
+		$this->config->method('getSystemValueString')
+			->willReturnArgument(1);
+		$this->request->method('getPathInfo')
+			->willReturn('/apps/files/');
+		$this->navigationManager->method('getAll')
+			->willReturn([]);
+
+		$this->assetBundler->method('isEnabled')->willReturn($enabled);
+		$this->assetBundler->method('bundleTranslations')
+			->willReturnCallback(fn (array $scripts): array => $scripts === [] ? [] : ['/bundle.js']);
+		$this->assetBundler->method('bundleStylesheets')->willReturn(['/bundle.css']);
+
+		$jsLocator = $this->createMock(JSResourceLocator::class);
+		$jsLocator->method('getResources')->willReturn(array_map(
+			fn (string $file): array => ['/root', '', $file],
+			['core.js', 'a/l10n/de.js', 'a.js', 'b/l10n/de.js', 'b.js'],
+		));
+		$cssLocator = $this->createMock(CSSResourceLocator::class);
+		$cssLocator->method('getResources')->willReturn([['/root', '', 'dist/a.chunk.css'], ['/root', '', 'b.css']]);
+		$cssLocator->method('isManifestCss')->willReturnCallback(fn (string $root, string $file): bool => str_starts_with($file, 'dist/'));
+
+		$appended = [];
+		$page = $this->createMock(ITemplate::class);
+		$page->method('append')
+			->willReturnCallback(function (string $key, mixed $value) use (&$appended): void {
+				$appended[$key][] = $value;
+			});
+		$this->templateManager->method('getTemplate')
+			->willReturn($page);
+
+		$layout = $this->createTemplateLayout();
+		$layout->jsLocator = $jsLocator;
+		$layout->cssLocator = $cssLocator;
+		$layout->getPageTemplate(TemplateResponse::RENDER_AS_USER, '');
+
+		self::assertSame($expectedScripts, $appended['jsfiles']);
+		self::assertSame($expectedStylesheets, $appended['cssfiles']);
+		self::assertSame($expectedDisabled, $appended['bundledcssfiles'] ?? []);
+	}
+
 	private function createTemplateLayout(): TemplateLayout {
 		return new TemplateLayout(
 			$this->config,
@@ -154,6 +213,7 @@ class TemplateLayoutTest extends \Test\TestCase {
 			$this->serverVersion,
 			$this->request,
 			$this->iconManager,
+			$this->assetBundler,
 		);
 	}
 

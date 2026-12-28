@@ -47,6 +47,11 @@ function emit_css_loading_tags($obj): void {
 	foreach ($obj['printcssfiles'] as $css) {
 		emit_css_tag($css, 'media="print"');
 	}
+	// Browsers do not load disabled stylesheets. Vite's runtime preloader finds
+	// these links and does not load the already bundled stylesheets again.
+	foreach ($obj['bundledcssfiles'] ?? [] as $css) {
+		emit_css_tag($css, 'disabled');
+	}
 }
 
 /**
