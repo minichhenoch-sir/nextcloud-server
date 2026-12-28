@@ -1,0 +1,2 @@
+import{m as t,d as o,f as a,e}from"./shared-files-settings-B3_9OC9S.chunk.mjs";import{f as r}from"./formatLong-CZxhESWo.chunk.mjs";import"./shared-main-jSJE4XNi.chunk.mjs";import"./shared-files-other-settings-BfMxMIBJ.chunk.mjs";import"./shared-guest-DYX9I6YY.chunk.mjs";import"./shared-user-BKDh-4oH.chunk.mjs";const c={code:"en-GB",formatDistance:e,formatLong:r,formatRelative:a,localize:o,match:t,options:{weekStartsOn:1,firstWeekContainsDate:4}};export{c as enGB};
+//# sourceMappingURL=en-GB-BMN_LJCr.chunk.mjs.map
