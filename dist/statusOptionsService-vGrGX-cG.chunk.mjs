@@ -1,0 +1,2 @@
+import{bx as s}from"./shared-main-jSJE4XNi.chunk.mjs";function e(){return[{type:"online",label:s("user_status","Online")},{type:"away",label:s("user_status","Away")},{type:"busy",label:s("user_status","Busy")},{type:"dnd",label:s("user_status","Do not disturb"),subline:s("user_status","Mute all notifications")},{type:"invisible",label:s("user_status","Invisible"),subline:s("user_status","Appear offline")}]}export{e as g};
+//# sourceMappingURL=statusOptionsService-vGrGX-cG.chunk.mjs.map

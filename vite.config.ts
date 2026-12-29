@@ -6,6 +6,7 @@
 import { createAppConfig } from '@nextcloud/vite-config'
 import { resolve } from 'node:path'
 import { VitePWA } from 'vite-plugin-pwa'
+import { sharedChunks } from './build/shared-chunks.mjs'
 import { supportedBrowsersDefine } from './build/supported-browsers.ts'
 import { AssetsManifestPlugin } from './build/vite-plugin-assets-manifest.mjs'
 
@@ -165,8 +166,9 @@ const viteModuleEntries = Object.entries(modules)
 			.map(([entryName, entryPath]) => [`${appId}-${entryName}`, entryPath])
 	))
 	.flat(1)
+const viteEntries = Object.fromEntries(viteModuleEntries)
 
-export default createAppConfig(Object.fromEntries(viteModuleEntries), {
+export default createAppConfig(viteEntries, {
 	createEmptyCSSEntryPoints: true,
 	emptyOutputDirectory: {
 		additionalDirectories: [resolve(import.meta.dirname, 'dist')],
@@ -236,7 +238,7 @@ export default createAppConfig(Object.fromEntries(viteModuleEntries), {
 						const appId = apps.length === 1 ? apps[0] : 'common'
 						return `${appId}-[name]-[hash][extname]`
 					},
-					experimentalMinChunkSize: 100 * 1024,
+					manualChunks: sharedChunks(viteEntries),
 					/* // with rolldown-vite:
 					advancedChunks: {
 						groups: [

@@ -26,6 +26,16 @@ class TemplateFunctionsTest extends \Test\TestCase {
 		p("<script>alert('Hacked!');</script>");
 	}
 
+	public function testBundledStylesheetsAreDisabled(): void {
+		$this->expectOutputString('<link rel="stylesheet" href="/bundle.css">' . "\n"
+			. '<link rel="stylesheet" href="/dist/a.chunk.css" disabled>' . "\n");
+		emit_css_loading_tags([
+			'cssfiles' => ['/bundle.css'],
+			'printcssfiles' => [],
+			'bundledcssfiles' => ['/dist/a.chunk.css'],
+		]);
+	}
+
 	public function testPNormalString(): void {
 		$string = 'This is a good string without HTML.';
 		$this->expectOutputString($string);

@@ -324,10 +324,12 @@ export default defineComponent({
 		if (this.gridMode) {
 			return
 		}
-		// Inline rendered actions (e.g. tags) are rendered asynchronously and change the cell size
+		// The buttons have a fixed width, so report them without forcing a layout for every row
+		reportInlineActionsWidth(this.inlineCapableActions.length * INLINE_ACTION_WIDTH)
+		// Inline rendered actions (e.g. tags) are rendered asynchronously and change the cell size.
+		// The observer also reports the initial size once the layout is done.
 		this.resizeObserver = new ResizeObserver(() => this.reportInlineActionsWidth())
 		this.resizeObserver.observe(this.$el)
-		this.reportInlineActionsWidth()
 	},
 
 	beforeUnmount() {

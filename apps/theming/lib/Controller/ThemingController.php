@@ -452,7 +452,53 @@ class ThemingController extends Controller {
 			return new NotFoundResponse();
 		}
 
-		$theme = $themes[$themeId];
+		return $this->createStylesheetResponse($this->generateStylesheet($themeId, $themes[$themeId], $plain));
+	}
+
+	/**
+	 * Get the CSS stylesheets of all themes in one file, in the order they have to be applied
+	 *
+	 * @return DataDisplayResponse<Http::STATUS_OK, array{Content-Type: 'text/css'}>
+	 *
+	 * 200: Stylesheet returned
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[NoTwoFactorRequired]
+	#[OpenAPI(scope: OpenAPI::SCOPE_IGNORE)]
+	#[NoSameSiteCookieRequired]
+	public function getThemesStylesheet(): DataDisplayResponse {
+		$themes = $this->themesService->getThemes();
+		$defaultTheme = $themes['default'];
+		unset($themes['default']);
+
+		$css = [$this->generateStylesheet($defaultTheme->getId(), $defaultTheme, true)];
+		// Themes applied by media queries
+		foreach ($themes as $theme) {
+			if ($theme->getMediaQuery() !== '') {
+				$css[] = '@media ' . $theme->getMediaQuery() . ' { ' . $this->generateStylesheet($theme->getId(), $theme, true) . ' }';
+			}
+		}
+		// Themes applied by the attributes of the body
+		foreach ($themes as $theme) {
+			$css[] = $this->generateStylesheet($theme->getId(), $theme, false);
+		}
+		return $this->createStylesheetResponse(implode("\n", $css));
+	}
+
+	/**
+	 * @return DataDisplayResponse<Http::STATUS_OK, array{Content-Type: 'text/css'}>
+	 */
+	private function createStylesheetResponse(string $css): DataDisplayResponse {
+		$response = new DataDisplayResponse($css, Http::STATUS_OK, ['Content-Type' => 'text/css']);
+		$response->cacheFor(86400);
+		return $response;
+	}
+
+	/**
+	 * @param bool $plain apply the theme to the whole document instead of only when it is enabled on the body
+	 */
+	private function generateStylesheet(string $themeId, ITheme $theme, bool $plain): string {
 		$customCss = $theme->getCustomCss();
 
 		// Generate variables
@@ -497,13 +543,7 @@ class ThemingController extends Controller {
 			}
 		}
 
-		try {
-			$response = new DataDisplayResponse($css, Http::STATUS_OK, ['Content-Type' => 'text/css']);
-			$response->cacheFor(86400);
-			return $response;
-		} catch (NotFoundException $e) {
-			return new NotFoundResponse();
-		}
+		return $css;
 	}
 
 	/**

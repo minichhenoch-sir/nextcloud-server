@@ -39,6 +39,11 @@ return [
 			'verb' => 'GET',
 		],
 		[
+			'name' => 'Theming#getThemesStylesheet',
+			'url' => '/themes.css',
+			'verb' => 'GET',
+		],
+		[
 			'name' => 'Theming#getImage',
 			'url' => '/image/{key}',
 			'verb' => 'GET',

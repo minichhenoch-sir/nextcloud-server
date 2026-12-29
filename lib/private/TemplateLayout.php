@@ -19,6 +19,7 @@ use OC\Core\AppInfo\ConfigLexicon;
 use OC\Files\FilenameValidator;
 use OC\Icons\IconManager;
 use OC\Security\CSP\ContentSecurityPolicyNonceManager;
+use OC\Template\AssetBundler;
 use OC\Template\CSSResourceLocator;
 use OC\Template\JSConfigHelper;
 use OC\Template\JSResourceLocator;
@@ -61,6 +62,7 @@ class TemplateLayout {
 		private ServerVersion $serverVersion,
 		private IRequest $request,
 		private IconManager $iconManager,
+		private AssetBundler $assetBundler,
 	) {
 	}
 
@@ -223,6 +225,10 @@ class TemplateLayout {
 			$this->versionHash = md5('not installed');
 		}
 
+		$bundleAssets = $renderAs !== TemplateResponse::RENDER_AS_ERROR
+			&& $this->assetBundler->isEnabled()
+			&& !Util::needUpgrade();
+
 		// Add the js files
 		Util::addScript('core', 'initial-state');
 		$jsFiles = $this->findJavascriptFiles(Util::getScripts());
@@ -254,10 +260,24 @@ class TemplateLayout {
 				$page->append('jsfiles', Server::get(IURLGenerator::class)->linkToRoute('core.OCJS.getConfig', ['v' => $this->versionHash]));
 			}
 		}
-		foreach ($jsFiles as $info) {
-			$web = $info[1];
-			$file = $info[2];
-			$page->append('jsfiles', $web . '/' . $file . $this->getVersionHashSuffix());
+		$scripts = [];
+		$translations = [];
+		$firstTranslation = 0;
+		foreach ($jsFiles as [$root, $web, $file]) {
+			$url = $web . '/' . $file . $this->getVersionHashSuffix();
+			if ($bundleAssets && preg_match('~(?:^|/)l10n/[^/]+\.js$~', $file) === 1) {
+				if ($translations === []) {
+					$firstTranslation = count($scripts);
+				}
+				$translations[] = ['path' => $root . '/' . $file, 'url' => $url];
+			} else {
+				$scripts[] = $url;
+			}
+		}
+		// Translations only depend on core, so all of them can go where the first one is
+		array_splice($scripts, $firstTranslation, 0, $this->assetBundler->bundleTranslations($translations));
+		foreach ($scripts as $script) {
+			$page->append('jsfiles', $script);
 		}
 
 		// Preloads of the imports of entries resolved through the build manifest.
@@ -291,6 +311,7 @@ class TemplateLayout {
 
 		$page->assign('cssfiles', []);
 		$page->assign('printcssfiles', []);
+		$page->assign('bundledcssfiles', []);
 		$this->initialState->provideInitialState('core', 'versionHash', $this->versionHash);
 		$icons = $this->iconManager->getInitialState();
 		$this->initialState->provideInitialState('core', 'icons', $icons);
@@ -298,23 +319,37 @@ class TemplateLayout {
 		$page->assign('iconSpriteHref', isset($icons['spriteIcons'][0]) ? $icons['spriteUrl'] . '#i-' . $icons['spriteIcons'][0] : null);
 		$cssLocator = $this->cssLocator;
 		\assert($cssLocator !== null);
+		$stylesheets = [];
+		$manifestStylesheets = [];
 		foreach ($cssFiles as $info) {
 			$web = $info[1];
 			$file = $info[2];
 
 			if ($cssLocator->isManifestCss($info[0], $file)) {
-				$page->append('cssfiles', $web . '/' . $file);
+				$url = $web . '/' . $file;
+				$manifestStylesheets[] = $url;
 			} elseif (str_ends_with($file, 'print.css')) {
 				$page->append('printcssfiles', $web . '/' . $file . $this->getVersionHashSuffix());
+				continue;
 			} else {
 				$suffix = $this->getVersionHashSuffix($web, $file);
 
 				if (!str_contains($file, '?v=')) {
-					$page->append('cssfiles', $web . '/' . $file . $suffix);
+					$url = $web . '/' . $file . $suffix;
 				} else {
-					$page->append('cssfiles', $web . '/' . $file . '-' . substr($suffix, 3));
+					$url = $web . '/' . $file . '-' . substr($suffix, 3);
 				}
 			}
+			$stylesheets[] = ['path' => $info[0] . '/' . explode('?', $file, 2)[0], 'url' => $url];
+		}
+		$stylesheetUrls = $bundleAssets
+			? $this->assetBundler->bundleStylesheets($stylesheets)
+			: array_column($stylesheets, 'url');
+		foreach ($stylesheetUrls as $url) {
+			$page->append('cssfiles', $url);
+		}
+		foreach (array_diff($manifestStylesheets, $stylesheetUrls) as $url) {
+			$page->append('bundledcssfiles', $url);
 		}
 
 		if ($this->request->isUserAgent([Request::USER_AGENT_CLIENT_IOS, Request::USER_AGENT_SAFARI, Request::USER_AGENT_SAFARI_MOBILE])) {
