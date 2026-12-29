@@ -170,7 +170,7 @@ import { translate as t } from '@nextcloud/l10n'
 import { basename, dirname, join } from '@nextcloud/paths'
 import { ShareType } from '@nextcloud/sharing'
 import { useThrottleFn } from '@vueuse/core'
-import { normalize, relative } from 'path'
+import { normalize } from 'path'
 import { computed, defineComponent, nextTick, watch } from 'vue'
 import NcActionButton from '@nextcloud/vue/components/NcActionButton'
 import NcActions from '@nextcloud/vue/components/NcActions'
@@ -205,6 +205,7 @@ import { useUploaderStore } from '../store/uploader.ts'
 import { useUserConfigStore } from '../store/userconfig.ts'
 import { useViewConfigStore } from '../store/viewConfig.ts'
 import { humanizeWebDAVError } from '../utils/davUtils.ts'
+import { directChildrenFirst } from '../utils/directChildrenFirst.ts'
 import { defaultView } from '../utils/filesViews.ts'
 import { getSummaryFor } from '../utils/fileUtils.ts'
 import { logger } from '../utils/logger.ts'
@@ -381,17 +382,8 @@ export default defineComponent({
 			})
 
 			// TODO upstream this
-			if (this.currentView.id === 'files') {
-				nodes.sort((a, b) => {
-					const aa = relative(a.source, this.currentFolder!.source) === '..'
-					const bb = relative(b.source, this.currentFolder!.source) === '..'
-					if (aa && bb) {
-						return 0
-					} else if (aa) {
-						return -1
-					}
-					return 1
-				})
+			if (this.currentView.id === 'files' && this.currentFolder) {
+				return directChildrenFirst(nodes, this.currentFolder.source)
 			}
 
 			return nodes

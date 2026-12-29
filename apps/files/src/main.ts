@@ -8,12 +8,14 @@ import { createApp } from 'vue'
 import FilesApp from './FilesApp.vue'
 import SettingsModel from './models/Setting.ts'
 import { router } from './router/router.ts'
+import { prefetchContents } from './services/Files.ts'
 import RouterService from './services/RouterService.ts'
 import SettingsService from './services/Settings.js'
 import { setSidebarDataProvider } from './sidebar/provider.ts'
 import { createFilesStoreDataProvider } from './sidebar/providers/filesStore.ts'
 import { exposeSidebarApi } from './sidebar/setup.ts'
 import { pinia } from './store/index.ts'
+import { getInitialDirectory } from './utils/initialDirectory.ts'
 
 import 'vite/modulepreload-polyfill'
 
@@ -38,6 +40,14 @@ if (!isPublicShare()) {
 const Settings = new SettingsService()
 Object.assign(window.OCA.Files, { Settings })
 Object.assign(window.OCA.Files.Settings, { Setting: SettingsModel })
+
+// Request the first directory while the files list component is still loading
+const initialDirectory = isPublicShare()
+	? undefined
+	: getInitialDirectory(router.resolve(router.options.history.location))
+if (initialDirectory) {
+	prefetchContents(initialDirectory)
+}
 
 const app = createApp(FilesApp)
 app.use(pinia)

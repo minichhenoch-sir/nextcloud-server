@@ -33,6 +33,81 @@ export async function getContents(path = '/', options?: { signal: AbortSignal })
 	return await getLocalSearch(path, searchStore.query, options?.signal)
 }
 
+/** Maximum age of prefetched contents, older ones are considered outdated */
+const PREFETCH_MAX_AGE = 10_000
+
+interface PrefetchedContents {
+	path: string
+	payload: string
+	createdAt: number
+	controller: AbortController
+	response: Promise<ResponseDataDetailed<FileStat[]>>
+}
+
+let prefetched: PrefetchedContents | undefined
+
+/**
+ * Request the contents of a directory before the files list is ready to show them.
+ * The next call of `defaultGetContents` uses the response if it asks for the same contents.
+ *
+ * @param path - The path to get the contents
+ */
+export function prefetchContents(path: string): void {
+	prefetched?.controller.abort()
+
+	const controller = new AbortController()
+	const payload = getDefaultPropfind()
+	const rootedPath = join(getRootPath(), path)
+	const response = requestContents(rootedPath, payload, controller.signal)
+	// Errors are handled by the consumer, there might be none
+	response.catch(() => {})
+
+	prefetched = { path: rootedPath, payload, createdAt: Date.now(), controller, response }
+}
+
+/**
+ * Take the prefetched response, it can be used only once.
+ *
+ * @param path - The path to get the contents, including the DAV root
+ * @param payload - The PROPFIND body, apps might have registered more properties since prefetching
+ * @param signal - Abort signal to cancel the request
+ * @return The response or undefined if there is none for the same request
+ */
+function takePrefetched(path: string, payload: string, signal?: AbortSignal): PrefetchedContents['response'] | undefined {
+	const entry = prefetched
+	prefetched = undefined
+	if (!entry) {
+		return undefined
+	}
+
+	if (signal?.aborted
+		|| entry.path !== path
+		|| entry.payload !== payload
+		|| Date.now() - entry.createdAt > PREFETCH_MAX_AGE) {
+		entry.controller.abort()
+		return undefined
+	}
+
+	signal?.addEventListener('abort', () => entry.controller.abort(), { once: true })
+	return entry.response
+}
+
+/**
+ * Send the PROPFIND request for a directory.
+ *
+ * @param path - The path to query, including the DAV root
+ * @param payload - The PROPFIND body
+ * @param signal - Abort signal to cancel the request
+ */
+function requestContents(path: string, payload: string, signal?: AbortSignal) {
+	return client.getDirectoryContents(path, {
+		details: true,
+		data: payload,
+		includeSelf: true,
+		signal,
+	}) as Promise<ResponseDataDetailed<FileStat[]>>
+}
+
 /**
  * Generic `getContents` implementation for the users files.
  *
@@ -44,12 +119,8 @@ export async function defaultGetContents(path: string, options?: { signal: Abort
 	path = join(getRootPath(), path)
 	const propfindPayload = getDefaultPropfind()
 
-	const contentsResponse = await client.getDirectoryContents(path, {
-		details: true,
-		data: propfindPayload,
-		includeSelf: true,
-		signal: options?.signal,
-	}) as ResponseDataDetailed<FileStat[]>
+	const contentsResponse = await (takePrefetched(path, propfindPayload, options?.signal)
+		?? requestContents(path, propfindPayload, options?.signal))
 
 	const root = contentsResponse.data[0]!
 	const contents = contentsResponse.data.slice(1)
