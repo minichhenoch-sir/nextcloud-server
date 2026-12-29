@@ -61,8 +61,8 @@
       "_shared-main-jSJE4XNi.chunk.mjs"
     ]
   },
-  "_CommentView-NkxcS7t-.chunk.mjs": {
-    "file": "CommentView-NkxcS7t-.chunk.mjs",
+  "_CommentView-B3t4ycbU.chunk.mjs": {
+    "file": "CommentView-B3t4ycbU.chunk.mjs",
     "imports": [
       "_shared-main-jSJE4XNi.chunk.mjs",
       "_shared-user-BKDh-4oH.chunk.mjs",
@@ -70,20 +70,20 @@
       "_shared-files-other-settings-BfMxMIBJ.chunk.mjs",
       "_shared-files-settings-B3_9OC9S.chunk.mjs",
       "_ArrowRight-B-dkrYPB.chunk.mjs",
-      "_shared-files-DVv26fwq.chunk.mjs"
+      "_shared-files-DcCXZ1R1.chunk.mjs"
     ],
     "css": [
       "common-CommentView-Bapq6T9Z.chunk.css"
     ]
   },
-  "_CommentsApp-D9Da6Hu0.chunk.mjs": {
-    "file": "CommentsApp-D9Da6Hu0.chunk.mjs",
+  "_CommentsApp-DYGgGzdc.chunk.mjs": {
+    "file": "CommentsApp-DYGgGzdc.chunk.mjs",
     "imports": [
       "_shared-main-jSJE4XNi.chunk.mjs",
       "_AlertCircleOutline-xnq60Y02.chunk.mjs",
       "_Refresh-AVKqJUw8.chunk.mjs",
-      "_CommentView-NkxcS7t-.chunk.mjs",
-      "_shared-files-DVv26fwq.chunk.mjs"
+      "_CommentView-B3t4ycbU.chunk.mjs",
+      "_shared-files-DcCXZ1R1.chunk.mjs"
     ],
     "css": [
       "common-CommentsApp-C4yE73oY.chunk.css"
@@ -300,12 +300,12 @@
       "__plugin-vue_export-helper-DxdQNSgX.chunk.mjs"
     ]
   },
-  "_hashUtils-B0GkG05B.chunk.mjs": {
-    "file": "hashUtils-B0GkG05B.chunk.mjs",
+  "_hashUtils-Bz6SLE3B.chunk.mjs": {
+    "file": "hashUtils-Bz6SLE3B.chunk.mjs",
     "imports": [
       "_shared-main-jSJE4XNi.chunk.mjs",
       "_shared-user-BKDh-4oH.chunk.mjs",
-      "_shared-files-DVv26fwq.chunk.mjs",
+      "_shared-files-DcCXZ1R1.chunk.mjs",
       "_shared-files-other-settings-BfMxMIBJ.chunk.mjs",
       "_shared-guest-DYX9I6YY.chunk.mjs"
     ],
@@ -449,8 +449,8 @@
       "common-shared-dashboard-settings-lZm1IPmb.chunk.css"
     ]
   },
-  "_shared-files-DVv26fwq.chunk.mjs": {
-    "file": "shared-files-DVv26fwq.chunk.mjs",
+  "_shared-files-DcCXZ1R1.chunk.mjs": {
+    "file": "shared-files-DcCXZ1R1.chunk.mjs",
     "imports": [
       "_shared-main-jSJE4XNi.chunk.mjs",
       "_shared-user-BKDh-4oH.chunk.mjs",
@@ -569,12 +569,12 @@
       "common-useFilteredApps-D1irwibE.chunk.css"
     ]
   },
-  "_useRouteParameters-DB5yTOMC.chunk.mjs": {
-    "file": "useRouteParameters-DB5yTOMC.chunk.mjs",
+  "_useRouteParameters-DvSIO2KQ.chunk.mjs": {
+    "file": "useRouteParameters-DvSIO2KQ.chunk.mjs",
     "imports": [
       "_shared-main-jSJE4XNi.chunk.mjs",
       "_shared-user-BKDh-4oH.chunk.mjs",
-      "_shared-files-DVv26fwq.chunk.mjs",
+      "_shared-files-DcCXZ1R1.chunk.mjs",
       "_shared-files-other-settings-BfMxMIBJ.chunk.mjs"
     ]
   },
@@ -773,16 +773,16 @@
     "file": "comments-comments-app.mjs",
     "isEntry": true,
     "imports": [
-      "_shared-files-DVv26fwq.chunk.mjs",
+      "_shared-files-DcCXZ1R1.chunk.mjs",
       "_shared-user-BKDh-4oH.chunk.mjs",
       "_shared-main-jSJE4XNi.chunk.mjs",
-      "_CommentsApp-D9Da6Hu0.chunk.mjs",
+      "_CommentsApp-DYGgGzdc.chunk.mjs",
       "_shared-files-other-settings-BfMxMIBJ.chunk.mjs",
       "_shared-guest-DYX9I6YY.chunk.mjs",
       "_shared-files-settings-B3_9OC9S.chunk.mjs",
       "_AlertCircleOutline-xnq60Y02.chunk.mjs",
       "_Refresh-AVKqJUw8.chunk.mjs",
-      "_CommentView-NkxcS7t-.chunk.mjs",
+      "_CommentView-B3t4ycbU.chunk.mjs",
       "_shared-dashboard-files-settings-CFnSKUHG.chunk.mjs",
       "_ArrowRight-B-dkrYPB.chunk.mjs"
     ]
@@ -793,7 +793,7 @@
     "imports": [
       "_shared-main-jSJE4XNi.chunk.mjs",
       "_shared-user-BKDh-4oH.chunk.mjs",
-      "_shared-files-DVv26fwq.chunk.mjs",
+      "_shared-files-DcCXZ1R1.chunk.mjs",
       "_shared-files-other-settings-BfMxMIBJ.chunk.mjs",
       "_shared-guest-DYX9I6YY.chunk.mjs",
       "_shared-files-settings-B3_9OC9S.chunk.mjs"
@@ -804,7 +804,7 @@
     "isEntry": true,
     "imports": [
       "_shared-main-jSJE4XNi.chunk.mjs",
-      "_shared-files-DVv26fwq.chunk.mjs",
+      "_shared-files-DcCXZ1R1.chunk.mjs",
       "_shared-user-BKDh-4oH.chunk.mjs",
       "_shared-files-other-settings-BfMxMIBJ.chunk.mjs",
       "_shared-guest-DYX9I6YY.chunk.mjs",
@@ -812,11 +812,11 @@
     ]
   },
   "apps/comments/src/views/ActivityCommentAction.vue": {
-    "file": "ActivityCommentAction-D9CdzhCS.chunk.mjs",
+    "file": "ActivityCommentAction-JRMV6xYP.chunk.mjs",
     "imports": [
       "_shared-main-jSJE4XNi.chunk.mjs",
-      "_CommentView-NkxcS7t-.chunk.mjs",
-      "_shared-files-DVv26fwq.chunk.mjs",
+      "_CommentView-B3t4ycbU.chunk.mjs",
+      "_shared-files-DcCXZ1R1.chunk.mjs",
       "_shared-user-BKDh-4oH.chunk.mjs",
       "_shared-dashboard-files-settings-CFnSKUHG.chunk.mjs",
       "_shared-files-other-settings-BfMxMIBJ.chunk.mjs",
@@ -829,9 +829,9 @@
     ]
   },
   "apps/comments/src/views/ActivityCommentEntry.vue": {
-    "file": "ActivityCommentEntry-CEmM2XrH.chunk.mjs",
+    "file": "ActivityCommentEntry-CuuIQBZP.chunk.mjs",
     "imports": [
-      "_CommentView-NkxcS7t-.chunk.mjs",
+      "_CommentView-B3t4ycbU.chunk.mjs",
       "_shared-main-jSJE4XNi.chunk.mjs",
       "_shared-user-BKDh-4oH.chunk.mjs",
       "_shared-dashboard-files-settings-CFnSKUHG.chunk.mjs",
@@ -839,27 +839,27 @@
       "_shared-guest-DYX9I6YY.chunk.mjs",
       "_shared-files-settings-B3_9OC9S.chunk.mjs",
       "_ArrowRight-B-dkrYPB.chunk.mjs",
-      "_shared-files-DVv26fwq.chunk.mjs"
+      "_shared-files-DcCXZ1R1.chunk.mjs"
     ],
     "css": [
       "comments-ActivityCommentEntry-DNsYAn3U.chunk.css"
     ]
   },
   "apps/comments/src/views/FilesSidebarTab.vue": {
-    "file": "FilesSidebarTab-Cw1hfGvR.chunk.mjs",
+    "file": "FilesSidebarTab-DfbyYhGH.chunk.mjs",
     "imports": [
-      "_CommentsApp-D9Da6Hu0.chunk.mjs",
+      "_CommentsApp-DYGgGzdc.chunk.mjs",
       "_shared-main-jSJE4XNi.chunk.mjs",
       "_AlertCircleOutline-xnq60Y02.chunk.mjs",
       "_Refresh-AVKqJUw8.chunk.mjs",
-      "_CommentView-NkxcS7t-.chunk.mjs",
+      "_CommentView-B3t4ycbU.chunk.mjs",
       "_shared-user-BKDh-4oH.chunk.mjs",
       "_shared-dashboard-files-settings-CFnSKUHG.chunk.mjs",
       "_shared-files-other-settings-BfMxMIBJ.chunk.mjs",
       "_shared-guest-DYX9I6YY.chunk.mjs",
       "_shared-files-settings-B3_9OC9S.chunk.mjs",
       "_ArrowRight-B-dkrYPB.chunk.mjs",
-      "_shared-files-DVv26fwq.chunk.mjs"
+      "_shared-files-DcCXZ1R1.chunk.mjs"
     ]
   },
   "apps/dashboard/src/main.js": {
@@ -1044,10 +1044,10 @@
       "_shared-main-jSJE4XNi.chunk.mjs",
       "_shared-user-BKDh-4oH.chunk.mjs",
       "_shared-guest-DYX9I6YY.chunk.mjs",
-      "_shared-files-DVv26fwq.chunk.mjs",
+      "_shared-files-DcCXZ1R1.chunk.mjs",
       "_shared-files-other-settings-BfMxMIBJ.chunk.mjs",
       "_shared-files-settings-B3_9OC9S.chunk.mjs",
-      "_hashUtils-B0GkG05B.chunk.mjs",
+      "_hashUtils-Bz6SLE3B.chunk.mjs",
       "_shared-dashboard-files-CIk-gRK-.chunk.mjs",
       "_shared-dashboard-files-settings-CFnSKUHG.chunk.mjs"
     ],
@@ -1091,7 +1091,7 @@
     "file": "files-sidebar.mjs",
     "isEntry": true,
     "imports": [
-      "_shared-files-DVv26fwq.chunk.mjs",
+      "_shared-files-DcCXZ1R1.chunk.mjs",
       "_shared-user-BKDh-4oH.chunk.mjs",
       "_shared-main-jSJE4XNi.chunk.mjs",
       "_shared-files-other-settings-BfMxMIBJ.chunk.mjs",
@@ -1107,8 +1107,8 @@
       "_shared-main-jSJE4XNi.chunk.mjs",
       "_shared-files-other-settings-BfMxMIBJ.chunk.mjs",
       "_shared-user-BKDh-4oH.chunk.mjs",
-      "_useRouteParameters-DB5yTOMC.chunk.mjs",
-      "_shared-files-DVv26fwq.chunk.mjs",
+      "_useRouteParameters-DvSIO2KQ.chunk.mjs",
+      "_shared-files-DcCXZ1R1.chunk.mjs",
       "_shared-files-settings-B3_9OC9S.chunk.mjs"
     ],
     "css": [
@@ -1141,13 +1141,13 @@
     ]
   },
   "apps/files/src/views/DialogConfirmFileExtension.vue": {
-    "file": "DialogConfirmFileExtension-v7t0HE1l.chunk.mjs",
+    "file": "DialogConfirmFileExtension-B8ROoRnR.chunk.mjs",
     "imports": [
       "_cancel-DogizV1F.chunk.mjs",
       "_shared-files-settings-B3_9OC9S.chunk.mjs",
       "_shared-guest-DYX9I6YY.chunk.mjs",
       "_shared-main-jSJE4XNi.chunk.mjs",
-      "_shared-files-DVv26fwq.chunk.mjs",
+      "_shared-files-DcCXZ1R1.chunk.mjs",
       "_shared-files-other-settings-BfMxMIBJ.chunk.mjs",
       "_shared-user-BKDh-4oH.chunk.mjs"
     ],
@@ -1156,11 +1156,11 @@
     ]
   },
   "apps/files/src/views/DialogConfirmFileHidden.vue": {
-    "file": "DialogConfirmFileHidden-BTKij4IT.chunk.mjs",
+    "file": "DialogConfirmFileHidden-Be_e3Cs9.chunk.mjs",
     "imports": [
       "_shared-main-jSJE4XNi.chunk.mjs",
       "_shared-guest-DYX9I6YY.chunk.mjs",
-      "_shared-files-DVv26fwq.chunk.mjs",
+      "_shared-files-DcCXZ1R1.chunk.mjs",
       "_shared-user-BKDh-4oH.chunk.mjs",
       "_shared-files-other-settings-BfMxMIBJ.chunk.mjs",
       "_shared-files-settings-B3_9OC9S.chunk.mjs"
@@ -1170,7 +1170,7 @@
     ]
   },
   "apps/files/src/views/FilesList.vue": {
-    "file": "FilesList-DXO_ThET.chunk.mjs",
+    "file": "FilesList-imVD9Pn0.chunk.mjs",
     "imports": [
       "_shared-main-jSJE4XNi.chunk.mjs",
       "_shared-files-settings-B3_9OC9S.chunk.mjs",
@@ -1180,10 +1180,10 @@
       "_AlertCircleOutline-xnq60Y02.chunk.mjs",
       "_shared-guest-DYX9I6YY.chunk.mjs",
       "_NcBreadcrumbs-DLQycgNX.chunk.mjs",
-      "_useRouteParameters-DB5yTOMC.chunk.mjs",
-      "_hashUtils-B0GkG05B.chunk.mjs",
+      "_useRouteParameters-DvSIO2KQ.chunk.mjs",
+      "_hashUtils-Bz6SLE3B.chunk.mjs",
       "_shared-user-BKDh-4oH.chunk.mjs",
-      "_shared-files-DVv26fwq.chunk.mjs",
+      "_shared-files-DcCXZ1R1.chunk.mjs",
       "_TrayArrowDown-BNSWdxAh.chunk.mjs",
       "_shared-dashboard-files-settings-CFnSKUHG.chunk.mjs",
       "_index-Boc_OOq1.chunk.mjs",
@@ -1196,15 +1196,15 @@
       "_shared-dashboard-settings-Dsa61fM5.chunk.mjs"
     ],
     "css": [
-      "files-FilesList-BeqNMeOq.chunk.css",
+      "files-FilesList-B56PH13z.chunk.css",
       "common-NcBreadcrumbs-CTlgjpSQ.chunk.css"
     ]
   },
   "apps/files/src/views/SearchEmptyView.vue": {
-    "file": "SearchEmptyView-B37wfrRF.chunk.mjs",
+    "file": "SearchEmptyView-CBO5ifzh.chunk.mjs",
     "imports": [
       "_shared-main-jSJE4XNi.chunk.mjs",
-      "_shared-files-DVv26fwq.chunk.mjs",
+      "_shared-files-DcCXZ1R1.chunk.mjs",
       "_shared-user-BKDh-4oH.chunk.mjs",
       "_shared-files-other-settings-BfMxMIBJ.chunk.mjs",
       "_shared-guest-DYX9I6YY.chunk.mjs",
@@ -1360,7 +1360,7 @@
       "_shared-main-jSJE4XNi.chunk.mjs",
       "_shared-user-BKDh-4oH.chunk.mjs",
       "_shared-files-settings-B3_9OC9S.chunk.mjs",
-      "_shared-files-DVv26fwq.chunk.mjs",
+      "_shared-files-DcCXZ1R1.chunk.mjs",
       "_ConfigService-CNblh3wE.chunk.mjs",
       "_shared-guest-DYX9I6YY.chunk.mjs",
       "_shared-files-other-settings-BfMxMIBJ.chunk.mjs"
@@ -1405,7 +1405,7 @@
       "_shared-main-jSJE4XNi.chunk.mjs",
       "_shared-files-settings-B3_9OC9S.chunk.mjs",
       "_shared-user-BKDh-4oH.chunk.mjs",
-      "_shared-files-DVv26fwq.chunk.mjs",
+      "_shared-files-DcCXZ1R1.chunk.mjs",
       "_shared-files-other-settings-BfMxMIBJ.chunk.mjs",
       "_shared-guest-DYX9I6YY.chunk.mjs"
     ]
@@ -1439,7 +1439,7 @@
     ]
   },
   "apps/files_sharing/src/views/FilesSidebarTab.vue": {
-    "file": "FilesSidebarTab-DQme81As.chunk.mjs",
+    "file": "FilesSidebarTab-BwrIblmO.chunk.mjs",
     "imports": [
       "_shared-main-jSJE4XNi.chunk.mjs",
       "_shared-files-settings-B3_9OC9S.chunk.mjs",
@@ -1460,7 +1460,7 @@
       "_MenuUp-XWE5MAQN.chunk.mjs",
       "_Refresh-AVKqJUw8.chunk.mjs",
       "_TrayArrowUp-DX2N5dic.chunk.mjs",
-      "_shared-files-DVv26fwq.chunk.mjs",
+      "_shared-files-DcCXZ1R1.chunk.mjs",
       "_shared-dashboard-files-settings-CFnSKUHG.chunk.mjs"
     ],
     "css": [
@@ -1472,7 +1472,7 @@
     "isEntry": true,
     "imports": [
       "_shared-main-jSJE4XNi.chunk.mjs",
-      "_shared-files-DVv26fwq.chunk.mjs",
+      "_shared-files-DcCXZ1R1.chunk.mjs",
       "_shared-files-settings-B3_9OC9S.chunk.mjs",
       "_shared-user-BKDh-4oH.chunk.mjs",
       "_shared-files-other-settings-BfMxMIBJ.chunk.mjs",
